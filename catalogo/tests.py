@@ -2371,6 +2371,38 @@ class ImpresionTermicaTests(TestCase):
         self.assertEqual(t1.estado, ImpresionCola.ESTADO_IMPRESO)
         self.assertEqual(t2.estado, ImpresionCola.ESTADO_IMPRESO)
 
+    def test_despacho_con_pedido_para_llevar_sin_join_bloqueado(self):
+        """PRB-46/D1: despachar un pedido con mesa=None no usa FOR UPDATE sobre un outer join."""
+        pedido_pl = Pedido.objects.create(
+            mesa=None,
+            mozo_id=self.mozo.id,
+            estado=Pedido.ESTADO_PENDIENTE,
+            total=Decimal("48.00"),
+        )
+        DetallePedido.objects.create(
+            pedido=pedido_pl,
+            producto=self.ceviche,
+            cantidad=1,
+            notas="",
+            precio_unitario=Decimal("48.00"),
+            subtotal=Decimal("48.00"),
+        )
+        trabajo = ImpresionCola.objects.create(
+            pedido=pedido_pl,
+            tipo=ImpresionCola.TIPO_COMANDA,
+            estacion=Producto.ESTACION_BARRA_FRIA,
+            payload="Comanda para llevar",
+            estado=ImpresionCola.ESTADO_PENDIENTE,
+        )
+
+        exito, mensaje = despachar_trabajo(trabajo.id, modo="DUMMY")
+
+        self.assertTrue(exito, mensaje)
+        trabajo.refresh_from_db()
+        self.assertEqual(trabajo.estado, ImpresionCola.ESTADO_IMPRESO)
+        self.assertEqual(trabajo.intentos, 1)
+        self.assertIsNone(trabajo.error)
+
     def test_reimprimir_pedido_comanda_y_precuenta(self):
         """PRB-58: reimprimir_pedido crea y despacha un nuevo trabajo para el pedido."""
         t_com = reimprimir_pedido(

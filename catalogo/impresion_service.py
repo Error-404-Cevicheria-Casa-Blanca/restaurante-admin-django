@@ -546,11 +546,7 @@ def despachar_trabajo(trabajo_id, modo=None, host=None, port=None, timeout=None)
     """Despacha un trabajo de impresión pendiente con control atómico de reintentos."""
     with transaction.atomic():
         try:
-            trabajo = (
-                ImpresionCola.objects.select_for_update()
-                .select_related("pedido", "pedido__mesa")
-                .get(id=trabajo_id)
-            )
+            trabajo = ImpresionCola.objects.select_for_update().get(id=trabajo_id)
         except ImpresionCola.DoesNotExist:
             return False, f"Trabajo #{trabajo_id} no existe"
 
