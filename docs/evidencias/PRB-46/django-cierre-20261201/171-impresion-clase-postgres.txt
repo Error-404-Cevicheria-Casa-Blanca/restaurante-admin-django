@@ -1,0 +1,25 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-9.1.1, pluggy-1.7.0 -- C:\Users\LOQ\Documents\restaurante-admin-django\venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: config.settings (from ini)
+rootdir: C:\Users\LOQ\Documents\restaurante-admin-django
+configfile: pytest.ini
+plugins: platformdirs-4.14.3, django-4.14.0
+collecting ... collected 12 items
+
+catalogo/tests.py::ImpresionTermicaTests::test_acciones_reintentar_y_despachar_endpoints PASSED [  8%]
+catalogo/tests.py::ImpresionTermicaTests::test_despacho_cola_pendientes_fifo PASSED [ 16%]
+catalogo/tests.py::ImpresionTermicaTests::test_despacho_con_pedido_para_llevar_sin_join_bloqueado PASSED [ 25%]
+catalogo/tests.py::ImpresionTermicaTests::test_encolado_y_despacho_modo_dummy PASSED [ 33%]
+catalogo/tests.py::ImpresionTermicaTests::test_formateo_comanda_48_columnas PASSED [ 41%]
+catalogo/tests.py::ImpresionTermicaTests::test_formateo_precuenta_48_columnas_e_igv PASSED [ 50%]
+catalogo/tests.py::ImpresionTermicaTests::test_generacion_secuencias_escpos_bytes PASSED [ 58%]
+catalogo/tests.py::ImpresionTermicaTests::test_impresion_api_cola_json PASSED [ 66%]
+catalogo/tests.py::ImpresionTermicaTests::test_manejo_errores_y_limite_reintentos PASSED [ 75%]
+catalogo/tests.py::ImpresionTermicaTests::test_reimprimir_pedido_comanda_y_precuenta PASSED [ 83%]
+catalogo/tests.py::ImpresionTermicaTests::test_reintentar_trabajo_fallido PASSED [ 91%]
+catalogo/tests.py::ImpresionTermicaTests::test_vistas_monitor_impresion_seguridad_staff PASSED [100%]
+
+============================= 12 passed in 17.21s =============================
+
+EXIT=0

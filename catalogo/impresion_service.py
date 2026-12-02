@@ -479,7 +479,11 @@ def extraer_referencia_payload(payload):
 def resolver_pedido_para_trabajo(trabajo):
     """Resuelve el Pedido asociado a un trabajo (directo o via mesa_id/pedido_id en payload)."""
     if trabajo.pedido_id:
-        return trabajo.pedido
+        return (
+            Pedido.objects.select_related("mesa")
+            .filter(id=trabajo.pedido_id)
+            .first()
+        )
 
     pedido_id, mesa_id = extraer_referencia_payload(trabajo.payload)
     if pedido_id:
