@@ -1,0 +1,18 @@
+POST /api/v1/pedidos (PARA_LLEVAR) HTTP=201 pedido_id=2
+
+Worker despachar_impresion iniciado (ejecucion=once, modo=DUMMY, destino=192.168.1.200:9100, limite=20).
+Trabajo #6 [COMANDA] -> IMPRESO (intento 1): Impresión simulada exitosa (687 bytes en DUMMY)
+Worker finalizado tras 1 ciclo(s): procesados=1, impresos=1, reintentos_o_fallos=0.
+
+EXIT=0
+
+id | pedido_id | tipo | estacion | estado | intentos | error
+------------------------------------------------------------------------
+1 | 1 | COMANDA | BARRA_FRIA | IMPRESO | 1 | None
+2 | 1 | COMANDA | COCINA_CALIENTE | IMPRESO | 1 | None
+3 | 1 | COMANDA | BEBIDAS | IMPRESO | 1 | None
+4 | 1 | COMANDA | POSTRES | IMPRESO | 1 | None
+5 | 1 | PRECUENTA | CAJA | IMPRESO | 1 | None
+6 | 2 | COMANDA | BARRA_FRIA | IMPRESO | 1 | None
+(6 filas)
+EXIT=0

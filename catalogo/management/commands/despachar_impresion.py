@@ -16,7 +16,7 @@ import signal
 import time
 
 from django.core.management.base import BaseCommand, CommandError
-from django.db import close_old_connections
+from django.db import close_old_connections, connection
 
 from catalogo.impresion_service import (
     despachar_cola_pendientes,
@@ -309,7 +309,7 @@ class Command(BaseCommand):
                 status = "ok"
                 pendientes_restantes = 0
                 try:
-                    if modo_loop:
+                    if modo_loop and not connection.in_atomic_block:
                         close_old_connections()
                     proc, imp, fall = self._ejecutar_ciclo(options, cfg, logger)
                     procesados_total += proc

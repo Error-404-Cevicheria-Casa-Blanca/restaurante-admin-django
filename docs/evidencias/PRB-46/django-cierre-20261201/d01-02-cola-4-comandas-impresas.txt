@@ -1,0 +1,8 @@
+id | pedido_id | tipo | estacion | estado | intentos | sin_error | bytes_ticket
+------------------------------------------------------------------------
+1 | 1 | COMANDA | BARRA_FRIA | IMPRESO | 1 | True | 691
+2 | 1 | COMANDA | COCINA_CALIENTE | IMPRESO | 1 | True | 693
+3 | 1 | COMANDA | BEBIDAS | IMPRESO | 1 | True | 688
+4 | 1 | COMANDA | POSTRES | IMPRESO | 1 | True | 674
+(4 filas)
+EXIT=0

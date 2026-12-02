@@ -1,0 +1,6 @@
+27 objects imported automatically (use -v 2 for details).
+
+mozo_01 tiene_pin= True prefix= $2b$10$
+admin_test tiene_pin= True prefix= $2b$10$
+
+EXIT=0

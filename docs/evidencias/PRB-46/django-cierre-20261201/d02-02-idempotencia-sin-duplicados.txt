@@ -1,0 +1,24 @@
+POST idempotente HTTP=200
+
+=== Segunda pasada --once ===
+Worker despachar_impresion iniciado (ejecucion=once, modo=DUMMY, destino=192.168.1.200:9100, limite=20).
+Worker finalizado tras 1 ciclo(s): procesados=0, impresos=0, reintentos_o_fallos=0.
+
+EXIT=0
+
+=== despachar_trabajo(1) sobre fila ya IMPRESO ===
+27 objects imported automatically (use -v 2 for details).
+
+(False, 'Trabajo #1 omitido (estado actual: IMPRESO)')
+
+EXIT=0
+
+=== Conteo total en impresion_cola (sigue en 4, sin duplicados) ===
+id | pedido_id | tipo | estacion | estado | intentos
+------------------------------------------------------------------------
+1 | 1 | COMANDA | BARRA_FRIA | IMPRESO | 1
+2 | 1 | COMANDA | COCINA_CALIENTE | IMPRESO | 1
+3 | 1 | COMANDA | BEBIDAS | IMPRESO | 1
+4 | 1 | COMANDA | POSTRES | IMPRESO | 1
+(4 filas)
+EXIT=0

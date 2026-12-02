@@ -1,0 +1,31 @@
+=== Healthcheck (--healthcheck --max-age-seconds 60) ===
+HEALTHY | pid=21008 | modo=DUMMY | ciclos=2 | edad=2.8s | pendientes=0
+
+EXIT=0
+
+=== Contenido health.json ===
+{
+  "status": "ok",
+  "pid": 21008,
+  "timestamp_utc": "2026-12-02T00:48:45.492134+00:00",
+  "modo": "DUMMY",
+  "host": "192.168.1.200",
+  "port": 9100,
+  "ciclos": 2,
+  "procesados_total": 1,
+  "impresos_total": 1,
+  "fallidos_total": 0,
+  "pendientes_en_cola": 0,
+  "ultimo_error": null
+}
+
+=== instalar_servicio_windows.ps1 -DryRun ===
+[PRB-108] Configuración de despliegue:
+  - Nombre: CasaBlancaImpresionWorker
+  - Modo:   TaskScheduler
+  - Repo:   C:\Users\LOQ\Documents\restaurante-admin-django
+  - Logs:   C:\Users\LOQ\Documents\restaurante-admin-django\logs\impresion (rotación 5 MB x 5 archivos)
+  - Cmd:    C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\LOQ\Documents\restaurante-admin-django\scripts\impresion\run_worker_impresion.ps1" -Intervalo 2 -Limite 20
+[DRY-RUN] Validación completada sin modificar servicios ni tareas de Windows.
+
+EXIT=0

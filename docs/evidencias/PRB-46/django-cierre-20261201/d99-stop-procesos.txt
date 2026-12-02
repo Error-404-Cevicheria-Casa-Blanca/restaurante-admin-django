@@ -1,0 +1,3 @@
+Stopped Django runserver PID=15680
+Stopped Java spring-boot PID=28380
+EXIT=0

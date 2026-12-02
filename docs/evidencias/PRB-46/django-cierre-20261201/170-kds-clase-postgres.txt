@@ -1,0 +1,26 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-9.1.1, pluggy-1.7.0 -- C:\Users\LOQ\Documents\restaurante-admin-django\venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: config.settings (from ini)
+rootdir: C:\Users\LOQ\Documents\restaurante-admin-django
+configfile: pytest.ini
+plugins: platformdirs-4.14.3, django-4.14.0
+collecting ... collected 13 items
+
+catalogo/tests.py::KDSCocinaTests::test_aislamiento_estaciones_no_avanza_otra_estacion PASSED [  7%]
+catalogo/tests.py::KDSCocinaTests::test_avance_individual_por_item_y_recalculo_comanda PASSED [ 15%]
+catalogo/tests.py::KDSCocinaTests::test_avanzar_estado_comanda_y_auditoria_evento_pedido PASSED [ 23%]
+catalogo/tests.py::KDSCocinaTests::test_cronometro_sla_y_semaforo_de_tiempos PASSED [ 30%]
+catalogo/tests.py::KDSCocinaTests::test_derivacion_de_estaciones_de_cocina_y_items PASSED [ 38%]
+catalogo/tests.py::KDSCocinaTests::test_filtrado_por_estaciones_y_estados_en_kds PASSED [ 46%]
+catalogo/tests.py::KDSCocinaTests::test_fk_usuario_id_seguro_postgres PASSED [ 53%]
+catalogo/tests.py::KDSCocinaTests::test_kds_api_comandas_polling_json PASSED [ 61%]
+catalogo/tests.py::KDSCocinaTests::test_kds_avanzar_item_endpoint_html_y_ajax PASSED [ 69%]
+catalogo/tests.py::KDSCocinaTests::test_kds_avanzar_pedido_html_y_ajax PASSED [ 76%]
+catalogo/tests.py::KDSCocinaTests::test_kds_descuento_stock_automatico_sin_typeerror PASSED [ 84%]
+catalogo/tests.py::KDSCocinaTests::test_kds_seguridad_staff_y_render_pantalla PASSED [ 92%]
+catalogo/tests.py::KDSCocinaTests::test_kpis_kds_y_promedio_espera PASSED [100%]
+
+============================= 13 passed in 20.18s =============================
+
+EXIT=0

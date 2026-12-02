@@ -1,0 +1,8 @@
+Worker despachar_impresion iniciado (ejecucion=once, modo=DUMMY, destino=192.168.1.200:9100, limite=20).
+Trabajo #1 [COMANDA] -> IMPRESO (intento 1): Impresión simulada exitosa (703 bytes en DUMMY)
+Trabajo #2 [COMANDA] -> IMPRESO (intento 1): Impresión simulada exitosa (705 bytes en DUMMY)
+Trabajo #3 [COMANDA] -> IMPRESO (intento 1): Impresión simulada exitosa (700 bytes en DUMMY)
+Trabajo #4 [COMANDA] -> IMPRESO (intento 1): Impresión simulada exitosa (686 bytes en DUMMY)
+Worker finalizado tras 1 ciclo(s): procesados=4, impresos=4, reintentos_o_fallos=0.
+
+EXIT=0

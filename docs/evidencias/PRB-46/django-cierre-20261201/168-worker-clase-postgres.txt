@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-9.1.1, pluggy-1.7.0 -- C:\Users\LOQ\Documents\restaurante-admin-django\venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: config.settings (from ini)
+rootdir: C:\Users\LOQ\Documents\restaurante-admin-django
+configfile: pytest.ini
+plugins: platformdirs-4.14.3, django-4.14.0
+collecting ... collected 8 items
+
+catalogo/tests.py::WorkerDespacharImpresionTests::test_comanda_cocina_general_incluye_todos_y_excluye_anulados PASSED [ 12%]
+catalogo/tests.py::WorkerDespacharImpresionTests::test_validacion_flags_y_scripts_devops_prb108 PASSED [ 25%]
+catalogo/tests.py::WorkerDespacharImpresionTests::test_worker_fallo_reintentos_y_transicion_a_fallido PASSED [ 37%]
+catalogo/tests.py::WorkerDespacharImpresionTests::test_worker_log_rotativo_y_healthcheck PASSED [ 50%]
+catalogo/tests.py::WorkerDespacharImpresionTests::test_worker_no_duplica_impresion_si_ya_esta_impreso PASSED [ 62%]
+catalogo/tests.py::WorkerDespacharImpresionTests::test_worker_once_procesa_comanda_y_precuenta_con_escpos PASSED [ 75%]
+catalogo/tests.py::WorkerDespacharImpresionTests::test_worker_precuenta_con_mesa_id_sin_pedido_id_de_java PASSED [ 87%]
+catalogo/tests.py::WorkerDespacharImpresionTests::test_worker_recuperacion_tras_fallo_transitorio PASSED [100%]
+
+============================== 8 passed in 4.60s ==============================
+
+EXIT=0

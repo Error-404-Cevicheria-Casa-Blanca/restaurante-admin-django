@@ -923,8 +923,8 @@ def _resolver_cajero_id(user):
                 cur.execute("INSERT INTO rol (nombre) VALUES ('CAJERO') RETURNING id")
                 rol_id = cur.fetchone()[0]
             cur.execute(
-                "INSERT INTO usuario (username, clave_hash, rol_id) "
-                "VALUES (%s, %s, %s) RETURNING id",
+                "INSERT INTO usuario (username, clave_hash, intentos_fallidos, rol_id) "
+                "VALUES (%s, %s, 0, %s) RETURNING id",
                 [username[:50], "!django-staff-managed", rol_id],
             )
             return cur.fetchone()[0]

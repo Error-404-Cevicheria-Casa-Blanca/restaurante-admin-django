@@ -97,7 +97,13 @@ _CLAVE_PRUEBAS = "clave-solo-pruebas-subproceso-NO-USAR-en-produccion"
 def _ejecutar_en_subproceso(codigo, entorno_extra):
     """Ejecuta código Python en un proceso limpio, sin variables heredadas."""
     entorno = dict(os.environ)
-    for nombre in ("DJANGO_SECRET_KEY", "DJANGO_DEBUG", *POSTGRES_VARS):
+    for nombre in (
+        "DJANGO_SECRET_KEY",
+        "DJANGO_DEBUG",
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        "DJANGO_TRUST_X_FORWARDED_PROTO",
+        *POSTGRES_VARS,
+    ):
         entorno.pop(nombre, None)
     entorno.update(entorno_extra)
     return subprocess.run(
@@ -176,6 +182,30 @@ class ConfiguracionTests(SimpleTestCase):
         self.assertIn("ImproperlyConfigured", salida)
         self.assertIn("DB_HOST", salida)
         self.assertIn("DB_PORT", salida)
+
+    def test_csrf_trusted_origins_y_proxy_ssl_detras_de_caddy(self):
+        """PRB-98/D06: Configura CSRF_TRUSTED_ORIGINS y SECURE_PROXY_SSL_HEADER tras Caddy HTTPS."""
+        codigo = (
+            "import config.settings as s; "
+            "print(s.CSRF_TRUSTED_ORIGINS, getattr(s, 'SECURE_PROXY_SSL_HEADER', None))"
+        )
+        sin_https = _ejecutar_en_subproceso(
+            codigo, {"DJANGO_SECRET_KEY": _CLAVE_PRUEBAS}
+        )
+        self.assertEqual(sin_https.returncode, 0, sin_https.stderr)
+        self.assertEqual(sin_https.stdout.strip(), "[] None")
+
+        con_caddy = _ejecutar_en_subproceso(
+            codigo,
+            {
+                "DJANGO_SECRET_KEY": _CLAVE_PRUEBAS,
+                "DJANGO_CSRF_TRUSTED_ORIGINS": "https://casa-blanca.local, https://192.168.1.10",
+            },
+        )
+        self.assertEqual(con_caddy.returncode, 0, con_caddy.stderr)
+        self.assertIn("https://casa-blanca.local", con_caddy.stdout)
+        self.assertIn("https://192.168.1.10", con_caddy.stdout)
+        self.assertIn("('HTTP_X_FORWARDED_PROTO', 'https')", con_caddy.stdout)
 
 
 # =============================================================================
@@ -773,6 +803,13 @@ class CajaArqueoTests(TestCase):
             password="ClaveCaja!2026",
             is_staff=False,
         )
+        self.rol_cajero = Rol.objects.create(nombre="CAJERO")
+        self.cajero_pos = Usuario(
+            username="cajero_principal",
+            rol=self.rol_cajero,
+        )
+        self.cajero_pos.set_password_bcrypt("ClaveCaja!2026")
+        self.cajero_pos.save()
         self.mesa1 = Mesa.objects.create(
             numero=1,
             capacidad=4,
@@ -1622,6 +1659,14 @@ class KDSCocinaTests(TestCase):
             ubicacion="Primer piso - Salón",
             estado=Mesa.ESTADO_OCUPADA,
         )
+        self.rol_cocina = Rol.objects.create(nombre="COCINERO")
+        self.rol_mozo = Rol.objects.create(nombre="MOZO")
+        self.cocinero_pos = Usuario(username="cocinero_kds", rol=self.rol_cocina)
+        self.cocinero_pos.set_password_bcrypt("CocinaKds#2026")
+        self.cocinero_pos.save()
+        self.mozo_kds = Usuario(username="mozo_kds", rol=self.rol_mozo)
+        self.mozo_kds.set_password_bcrypt("MozoKds#2026")
+        self.mozo_kds.save()
 
     def test_derivacion_de_estaciones_de_cocina_y_items(self):
         """PRB-57: Valida asignación canónica a BARRA_FRIA, COCINA_CALIENTE, BEBIDAS y POSTRES."""
@@ -1692,28 +1737,34 @@ class KDSCocinaTests(TestCase):
         """PRB-57: Transiciones PENDIENTE -> COCINANDO -> LISTO -> SERVIDO con EventoPedido."""
         pedido = Pedido.objects.create(
             mesa=self.mesa1,
-            mozo_id=2,
+            mozo_id=self.mozo_kds.id,
             estado=Pedido.ESTADO_PENDIENTE,
             total=Decimal("106.00"),
         )
 
         # 1. PENDIENTE -> COCINANDO
-        p1 = avanzar_estado_comanda(pedido.id, Pedido.ESTADO_COCINANDO, usuario_id=10)
+        p1 = avanzar_estado_comanda(
+            pedido.id, Pedido.ESTADO_COCINANDO, usuario_id=self.cocinero_pos.id
+        )
         self.assertEqual(p1.estado, Pedido.ESTADO_COCINANDO)
         self.assertEqual(p1.version, 2)
         ev1 = EventoPedido.objects.filter(pedido=pedido).first()
         self.assertIsNotNone(ev1)
         self.assertEqual(ev1.estado_anterior, Pedido.ESTADO_PENDIENTE)
         self.assertEqual(ev1.estado_nuevo, Pedido.ESTADO_COCINANDO)
-        self.assertEqual(ev1.usuario_id, 10)
+        self.assertEqual(ev1.usuario_id, self.cocinero_pos.id)
 
         # 2. COCINANDO -> LISTO
-        p2 = avanzar_estado_comanda(pedido.id, Pedido.ESTADO_LISTO, usuario_id=10)
+        p2 = avanzar_estado_comanda(
+            pedido.id, Pedido.ESTADO_LISTO, usuario_id=self.cocinero_pos.id
+        )
         self.assertEqual(p2.estado, Pedido.ESTADO_LISTO)
         self.assertEqual(EventoPedido.objects.filter(pedido=pedido).count(), 2)
 
         # 3. LISTO -> SERVIDO
-        p3 = avanzar_estado_comanda(pedido.id, Pedido.ESTADO_SERVIDO, usuario_id=2)
+        p3 = avanzar_estado_comanda(
+            pedido.id, Pedido.ESTADO_SERVIDO, usuario_id=self.mozo_kds.id
+        )
         self.assertEqual(p3.estado, Pedido.ESTADO_SERVIDO)
         self.assertEqual(EventoPedido.objects.filter(pedido=pedido).count(), 3)
 
