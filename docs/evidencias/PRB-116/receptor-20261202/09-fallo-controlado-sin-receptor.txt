@@ -1,0 +1,35 @@
+# Prueba de fallo controlado con receptor apagado (127.0.0.1:9100 cerrado)
+# Trabajo #12 (PRECUENTA, Pedido #5)
+
+=== Intento 1 (--once --modo NETWORK) ===
+Worker despachar_impresion iniciado (ejecucion=once, modo=NETWORK, destino=127.0.0.1:9100, limite=20).
+Trabajo #12 [PRECUENTA] -> PENDIENTE (intento 1): Error de red hacia impresora (127.0.0.1:9100): timed out
+Worker finalizado tras 1 ciclo(s): procesados=1, impresos=0, reintentos_o_fallos=1.
+EXIT=0
+ id |   tipo    |  estado   | intentos |                          error                           | fecha_impresion 
+----+-----------+-----------+----------+----------------------------------------------------------+-----------------
+ 12 | PRECUENTA | PENDIENTE |        1 | Error de red hacia impresora (127.0.0.1:9100): timed out | 
+(1 fila)
+
+
+=== Intento 2 (--once --modo NETWORK) ===
+Worker despachar_impresion iniciado (ejecucion=once, modo=NETWORK, destino=127.0.0.1:9100, limite=20).
+Trabajo #12 [PRECUENTA] -> PENDIENTE (intento 2): Error de red hacia impresora (127.0.0.1:9100): timed out
+Worker finalizado tras 1 ciclo(s): procesados=1, impresos=0, reintentos_o_fallos=1.
+EXIT=0
+ id |   tipo    |  estado   | intentos |                          error                           | fecha_impresion 
+----+-----------+-----------+----------+----------------------------------------------------------+-----------------
+ 12 | PRECUENTA | PENDIENTE |        2 | Error de red hacia impresora (127.0.0.1:9100): timed out | 
+(1 fila)
+
+
+=== Intento 3 (--once --modo NETWORK) ===
+Worker despachar_impresion iniciado (ejecucion=once, modo=NETWORK, destino=127.0.0.1:9100, limite=20).
+Trabajo #12 [PRECUENTA] -> FALLIDO (intento 3): Error de red hacia impresora (127.0.0.1:9100): timed out
+Worker finalizado tras 1 ciclo(s): procesados=1, impresos=0, reintentos_o_fallos=1.
+EXIT=0
+ id |   tipo    | estado  | intentos |                          error                           | fecha_impresion 
+----+-----------+---------+----------+----------------------------------------------------------+-----------------
+ 12 | PRECUENTA | FALLIDO |        3 | Error de red hacia impresora (127.0.0.1:9100): timed out | 
+(1 fila)
+

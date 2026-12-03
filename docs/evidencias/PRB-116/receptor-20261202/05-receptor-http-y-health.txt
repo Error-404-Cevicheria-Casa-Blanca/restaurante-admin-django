@@ -1,0 +1,48 @@
+=== GET /health (antes de despachar) ===
+{"status": "ok", "tickets": 0, "port": 9100}
+
+=== GET /health (despues de despachar) ===
+{"status": "ok", "tickets": 2, "port": 9100}
+
+=== Archivos binarios ESC/POS verificados ===
+  - ticket-20261202-195534-663363.bin: 736 bytes | inicio_hex=1b401b61 (CMD_INIT=1b40) | fin_hex=1d564200 (CMD_FEED_CUT=1d564200)
+  - ticket-20261202-195534-671259.bin: 1527 bytes | inicio_hex=1b401b61 (CMD_INIT=1b40) | fin_hex=1d564200 (CMD_FEED_CUT=1d564200)
+
+=== GET /ticket/20261202-195534-671259.txt (HTTP 200, text/plain; charset=utf-8) ===
+================================================
+           CEVICHERIA LA CASA BLANCA            
+       El autentico sabor del mar norteno       
+                RUC: 20601234567                
+        Jr. Dos de Mayo 456 - Cajamarca         
+               Tel: (076) 364521                
+================================================
+             PRE-CUENTA DE CONSUMO              
+          CONTROL INTERNO - NO FISCAL           
+------------------------------------------------
+Pedido #:   #5
+Mesa:       Mesa 4
+Mozo:       Mozo #2
+Fecha/Hora: 03/12/2026 00:55:33
+------------------------------------------------
+CANTDESCRIPCION                P.UNIT   SUBTOTAL
+------------------------------------------------
+1   Ceviche Clásico Casa Bla    48.00      48.00
+    nca                     
+1   Chicha Morada de la Casa    16.00      16.00
+    (1 L)                   
+------------------------------------------------
+OP. GRAVADA (Base):                     S/ 54.24
+I.G.V. (18% incluido):                   S/ 9.76
+================================================
+TOTAL A PAGAR:                          S/ 64.00
+================================================
+            DOCUMENTO NO VALIDO COMO            
+               COMPROBANTE FISCAL               
+      Solicite su Boleta o Factura en Caja      
+------------------------------------------------
+      ¡Muchas gracias por su preferencia!       
+        La Casa Blanca le espera pronto         
+================================================
+
+
+

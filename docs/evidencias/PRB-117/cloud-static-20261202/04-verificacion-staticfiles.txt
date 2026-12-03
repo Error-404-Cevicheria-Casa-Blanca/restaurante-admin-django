@@ -1,0 +1,18 @@
+panel.css existe: True
+Total fotos PNG en staticfiles/catalogo/img/platos/: 15
+  - arroz_mariscos.png (904536 bytes)
+  - causa_cangrejo.png (764371 bytes)
+  - ceviche_clasico.png (741005 bytes)
+  - ceviche_mixto.png (740995 bytes)
+  - chicha_morada.png (752959 bytes)
+  - choros_chalaca.png (808761 bytes)
+  - conchas_negras.png (824663 bytes)
+  - corvina_macho.png (727827 bytes)
+  - jalea_mixta.png (833601 bytes)
+  - leche_tigre.png (816760 bytes)
+  - limonada_frozen.png (366458 bytes)
+  - parihuela.png (698422 bytes)
+  - picarones.png (604777 bytes)
+  - suspiro_limena.png (533090 bytes)
+  - tiradito_aji.png (697195 bytes)
+git check-ignore -v staticfiles: .gitignore:55:/staticfiles/	staticfiles

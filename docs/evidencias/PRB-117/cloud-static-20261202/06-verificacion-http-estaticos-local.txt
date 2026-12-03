@@ -1,0 +1,7 @@
+# Verificacion local equivalente a Caddy `handle_path /static/* { root * /srv/static; file_server }`
+# Puerto local efimero: 127.0.0.1:53983 sirviendo staticfiles/
+
+HEAD /catalogo/css/panel.css -> HTTP 200 | Content-Type: text/css | Content-Length: 57301
+HEAD /catalogo/img/platos/ceviche_clasico.png -> HTTP 200 | Content-Type: image/png | Content-Length: 741005
+HEAD /catalogo/img/platos/arroz_mariscos.png -> HTTP 200 | Content-Type: image/png | Content-Length: 904536
+EXIT=0
