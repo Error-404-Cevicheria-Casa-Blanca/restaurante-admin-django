@@ -1,0 +1,20 @@
+=== --healthcheck ===
+HEALTHY | pid=16528 | modo=NETWORK | ciclos=2 | edad=1.0s | pendientes=0
+EXIT=0
+
+=== health-prb116.json ===
+{
+  "status": "ok",
+  "pid": 16528,
+  "timestamp_utc": "2026-12-03T00:55:35.752884+00:00",
+  "modo": "NETWORK",
+  "host": "127.0.0.1",
+  "port": 9100,
+  "ciclos": 2,
+  "procesados_total": 2,
+  "impresos_total": 2,
+  "fallidos_total": 0,
+  "pendientes_en_cola": 0,
+  "ultimo_error": null
+}
+

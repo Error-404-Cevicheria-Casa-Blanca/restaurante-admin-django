@@ -50,3 +50,6 @@ local_settings.py
 
 # Runtime logs and worker healthcheck files (PRB-108)
 logs/
+
+# Salida de collectstatic para Caddy en cloud (PRB-117)
+/staticfiles/

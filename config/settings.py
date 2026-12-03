@@ -48,17 +48,27 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-# --- Orígenes confiables CSRF y proxy reverso HTTPS (PRB-98 / D06 Caddy) ----
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
-    if origin.strip()
-]
+# --- Orígenes confiables CSRF y proxy reverso HTTPS (PRB-98 / PRB-117 Caddy) -
+# Acepta tanto CSRF_TRUSTED_ORIGINS (docker-compose) como
+# DJANGO_CSRF_TRUSTED_ORIGINS (.env local).
+_ORIGENES_CSRF_RAW = (
+    os.environ.get("CSRF_TRUSTED_ORIGINS", "")
+    + ","
+    + os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "")
+)
+CSRF_TRUSTED_ORIGINS = list(
+    dict.fromkeys(
+        origin.strip()
+        for origin in _ORIGENES_CSRF_RAW.split(",")
+        if origin.strip()
+    )
+)
 
 if os.environ.get("DJANGO_TRUST_X_FORWARDED_PROTO", "") == "1" or any(
     origin.startswith("https://") for origin in CSRF_TRUSTED_ORIGINS
 ):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    USE_X_FORWARDED_HOST = True
 
 # Application definition
 
@@ -183,6 +193,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

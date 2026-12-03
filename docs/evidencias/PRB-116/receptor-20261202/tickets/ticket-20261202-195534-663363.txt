@@ -1,0 +1,20 @@
+================================================
+           *** COMANDA DE COCINA ***            
+              ESTACION: BARRA_FRIA              
+================================================
+Comanda #:  #5
+Mesa:       Mesa 4
+Mozo:       Mozo #2
+Fecha/Hora: 03/12/2026 00:55:33
+------------------------------------------------
+CANT DESCRIPCION Y NOTAS
+------------------------------------------------
+1    CEVICHE CLÁSICO CASA BLANCA
+     * NOTA: Ají limo aparte, sin cebolla
+------------------------------------------------
+TOTAL ITEMS EN COMANDA:                        1
+================================================
+       Cevichería Restaurante Casa Blanca       
+================================================
+
+

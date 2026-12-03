@@ -1,11 +1,14 @@
 """Pruebas del esqueleto PE-6 y del módulo de catálogo de platos PE-19."""
 
+import importlib.util
 import io
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
 from datetime import datetime, time, timedelta, timezone as dt_timezone
 from decimal import Decimal
 from pathlib import Path
@@ -35,6 +38,7 @@ from catalogo.impresion_service import (
     despachar_cola_pendientes,
     despachar_trabajo,
     encolar_comanda,
+    enviar_bytes_a_impresora,
     generar_escpos_comanda,
     generar_escpos_precuenta,
     generar_texto_comanda,
@@ -100,6 +104,7 @@ def _ejecutar_en_subproceso(codigo, entorno_extra):
     for nombre in (
         "DJANGO_SECRET_KEY",
         "DJANGO_DEBUG",
+        "CSRF_TRUSTED_ORIGINS",
         "DJANGO_CSRF_TRUSTED_ORIGINS",
         "DJANGO_TRUST_X_FORWARDED_PROTO",
         *POSTGRES_VARS,
@@ -184,28 +189,43 @@ class ConfiguracionTests(SimpleTestCase):
         self.assertIn("DB_PORT", salida)
 
     def test_csrf_trusted_origins_y_proxy_ssl_detras_de_caddy(self):
-        """PRB-98/D06: Configura CSRF_TRUSTED_ORIGINS y SECURE_PROXY_SSL_HEADER tras Caddy HTTPS."""
+        """PRB-98/PRB-117: Acepta ambos nombres CSRF y activa proxy SSL/host solo con HTTPS."""
         codigo = (
             "import config.settings as s; "
-            "print(s.CSRF_TRUSTED_ORIGINS, getattr(s, 'SECURE_PROXY_SSL_HEADER', None))"
+            "print(s.CSRF_TRUSTED_ORIGINS, "
+            "getattr(s, 'SECURE_PROXY_SSL_HEADER', None), "
+            "getattr(s, 'USE_X_FORWARDED_HOST', False))"
         )
         sin_https = _ejecutar_en_subproceso(
             codigo, {"DJANGO_SECRET_KEY": _CLAVE_PRUEBAS}
         )
         self.assertEqual(sin_https.returncode, 0, sin_https.stderr)
-        self.assertEqual(sin_https.stdout.strip(), "[] None")
+        self.assertEqual(sin_https.stdout.strip(), "[] None False")
 
         con_caddy = _ejecutar_en_subproceso(
             codigo,
             {
                 "DJANGO_SECRET_KEY": _CLAVE_PRUEBAS,
-                "DJANGO_CSRF_TRUSTED_ORIGINS": "https://casa-blanca.local, https://192.168.1.10",
+                "CSRF_TRUSTED_ORIGINS": "https://casa-blanca.duckdns.org",
+                "DJANGO_CSRF_TRUSTED_ORIGINS": (
+                    "https://casa-blanca.local, https://casa-blanca.duckdns.org"
+                ),
             },
         )
         self.assertEqual(con_caddy.returncode, 0, con_caddy.stderr)
+        self.assertIn("https://casa-blanca.duckdns.org", con_caddy.stdout)
         self.assertIn("https://casa-blanca.local", con_caddy.stdout)
-        self.assertIn("https://192.168.1.10", con_caddy.stdout)
-        self.assertIn("('HTTP_X_FORWARDED_PROTO', 'https')", con_caddy.stdout)
+        self.assertIn("('HTTP_X_FORWARDED_PROTO', 'https') True", con_caddy.stdout)
+
+    def test_static_root_y_dockerfile_configurados_para_cloud_prb117(self):
+        """PRB-117: STATIC_ROOT apunta a staticfiles/, Dockerfile existe y gitignore excluye."""
+        self.assertEqual(settings.STATIC_URL, "/static/")
+        self.assertEqual(Path(settings.STATIC_ROOT), settings.BASE_DIR / "staticfiles")
+        dockerfile = settings.BASE_DIR / "Dockerfile"
+        self.assertTrue(dockerfile.exists())
+        self.assertIn("waitress-serve", dockerfile.read_text(encoding="utf-8"))
+        gitignore = (settings.BASE_DIR / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("/staticfiles/", gitignore)
 
 
 # =============================================================================
@@ -3084,3 +3104,212 @@ class WorkerDespacharImpresionTests(TestCase):
             self.assertTrue(ruta.exists(), f"Falta script DevOps {ruta}")
             contenido = ruta.read_text(encoding="utf-8")
             self.assertIn(marcador, contenido)
+
+
+class ImpresionNetworkIntegrationTests(TestCase):
+    """Pruebas de integración TCP real en modo NETWORK y receptor virtual ESC/POS (PRB-116)."""
+
+    @classmethod
+    def setUpClass(cls):
+        _crear_tablas_unmanaged_si_no_existen()
+        super().setUpClass()
+
+    def setUp(self):
+        self.cat_cev = Categoria.objects.create(nombre="Ceviches Network")
+        self.ceviche = Producto.objects.create(
+            nombre="Ceviche Clásico Norteño",
+            precio=Decimal("48.00"),
+            categoria=self.cat_cev,
+            disponible=True,
+        )
+        self.mesa8 = Mesa.objects.create(
+            numero=8, capacidad=4, estado="OCUPADA"
+        )
+        self.rol_mozo, _ = Rol.objects.get_or_create(nombre="MOZO")
+        self.mozo = Usuario.objects.create(
+            username="mozo_network_01", rol=self.rol_mozo, pin_hash="x"
+        )
+        self.pedido = Pedido.objects.create(
+            mesa=self.mesa8,
+            mozo_id=self.mozo.id,
+            estado=Pedido.ESTADO_PENDIENTE,
+            total=Decimal("96.00"),
+        )
+        DetallePedido.objects.create(
+            pedido=self.pedido,
+            producto=self.ceviche,
+            cantidad=2,
+            notas="Sin cebolla, ají aparte",
+            precio_unitario=Decimal("48.00"),
+            subtotal=Decimal("96.00"),
+        )
+
+    def _levantar_receptor_efimero(self):
+        """Abre un servidor TCP efímero en 127.0.0.1:0 que captura exactamente una conexión."""
+        recibido = []
+        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        srv.bind(("127.0.0.1", 0))
+        srv.listen(1)
+        srv.settimeout(5.0)
+        puerto = srv.getsockname()[1]
+
+        def _atender():
+            try:
+                conn, _ = srv.accept()
+                with conn:
+                    conn.settimeout(2.0)
+                    chunks = []
+                    while True:
+                        bloque = conn.recv(65536)
+                        if not bloque:
+                            break
+                        chunks.append(bloque)
+                    recibido.append(b"".join(chunks))
+            finally:
+                srv.close()
+
+        hilo = threading.Thread(target=_atender, daemon=True)
+        hilo.start()
+        return puerto, hilo, recibido
+
+    def test_enviar_bytes_a_impresora_modo_network_socket_real(self):
+        """PRB-116: enviar_bytes_a_impresora transmite CMD_INIT, CP850 y CMD_FEED_CUT por TCP."""
+        puerto, hilo, recibido = self._levantar_receptor_efimero()
+        payload = generar_escpos_precuenta(self.pedido)
+
+        exito, mensaje = enviar_bytes_a_impresora(
+            payload,
+            host="127.0.0.1",
+            port=puerto,
+            timeout=3,
+            modo="NETWORK",
+        )
+        hilo.join(timeout=5.0)
+
+        self.assertTrue(exito, mensaje)
+        self.assertIn(f"127.0.0.1:{puerto}", mensaje)
+        self.assertEqual(len(recibido), 1)
+        bytes_tcp = recibido[0]
+        self.assertTrue(bytes_tcp.startswith(CMD_INIT))
+        self.assertTrue(bytes_tcp.endswith(CMD_FEED_CUT))
+        texto_cp850 = bytes_tcp.decode("cp850", errors="replace")
+        self.assertIn("CEVICHERIA LA CASA BLANCA", texto_cp850)
+        self.assertIn("PRE-CUENTA DE CONSUMO", texto_cp850)
+        self.assertIn("96.00", texto_cp850)
+
+    def test_despachar_trabajo_modo_network_marca_impreso_y_fecha(self):
+        """PRB-116: despachar_trabajo en modo NETWORK despacha por TCP y marca IMPRESO."""
+        puerto, hilo, recibido = self._levantar_receptor_efimero()
+        trabajo = ImpresionCola.objects.create(
+            pedido=self.pedido,
+            tipo=ImpresionCola.TIPO_PRECUENTA,
+            estacion="CAJA",
+            payload="stub precuenta network",
+            estado=ImpresionCola.ESTADO_PENDIENTE,
+            intentos=0,
+        )
+
+        exito, mensaje = despachar_trabajo(
+            trabajo.id,
+            modo="NETWORK",
+            host="127.0.0.1",
+            port=puerto,
+            timeout=3,
+        )
+        hilo.join(timeout=5.0)
+
+        trabajo.refresh_from_db()
+        self.assertTrue(exito, mensaje)
+        self.assertEqual(trabajo.estado, ImpresionCola.ESTADO_IMPRESO)
+        self.assertEqual(trabajo.intentos, 1)
+        self.assertIsNotNone(trabajo.fecha_impresion)
+        self.assertIsNone(trabajo.error)
+
+        self.assertEqual(len(recibido), 1)
+        bytes_tcp = recibido[0]
+        self.assertTrue(bytes_tcp.startswith(CMD_INIT))
+        self.assertTrue(bytes_tcp.endswith(CMD_FEED_CUT))
+        self.assertIn(b"96.00", bytes_tcp)
+
+    def test_despachar_trabajo_modo_network_sin_receptor_falla_controlado(self):
+        """PRB-116: sin receptor TCP activo, nunca marca IMPRESO y transita a FALLIDO."""
+        sock_cerrado = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock_cerrado.bind(("127.0.0.1", 0))
+        puerto_cerrado = sock_cerrado.getsockname()[1]
+        sock_cerrado.close()
+
+        trabajo = ImpresionCola.objects.create(
+            pedido=self.pedido,
+            tipo=ImpresionCola.TIPO_COMANDA,
+            estacion=Producto.ESTACION_BARRA_FRIA,
+            payload="stub comanda fallo network",
+            estado=ImpresionCola.ESTADO_PENDIENTE,
+            intentos=0,
+        )
+
+        exito1, msg1 = despachar_trabajo(
+            trabajo.id,
+            modo="NETWORK",
+            host="127.0.0.1",
+            port=puerto_cerrado,
+            timeout=2,
+        )
+        trabajo.refresh_from_db()
+        self.assertFalse(exito1)
+        self.assertIn("Error de red", msg1)
+        self.assertEqual(trabajo.estado, ImpresionCola.ESTADO_PENDIENTE)
+        self.assertEqual(trabajo.intentos, 1)
+        self.assertIsNone(trabajo.fecha_impresion)
+
+        # Intentos 2 y 3 agotan reintentos y pasan a FALLIDO
+        despachar_trabajo(
+            trabajo.id,
+            modo="NETWORK",
+            host="127.0.0.1",
+            port=puerto_cerrado,
+            timeout=2,
+        )
+        despachar_trabajo(
+            trabajo.id,
+            modo="NETWORK",
+            host="127.0.0.1",
+            port=puerto_cerrado,
+            timeout=2,
+        )
+        trabajo.refresh_from_db()
+        self.assertEqual(trabajo.estado, ImpresionCola.ESTADO_FALLIDO)
+        self.assertEqual(trabajo.intentos, 3)
+        self.assertIsNone(trabajo.fecha_impresion)
+
+    def test_script_escpos_receiver_parsea_cp850_y_usa_enlaces_relativos(self):
+        """PRB-116: escpos_receiver.py decodifica CP850 y usa rutas relativas para Caddy."""
+        ruta_script = settings.BASE_DIR / "scripts" / "impresion" / "escpos_receiver.py"
+        self.assertTrue(ruta_script.exists(), f"Falta {ruta_script}")
+
+        spec = importlib.util.spec_from_file_location("escpos_receiver_test", ruta_script)
+        modulo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(modulo)
+
+        payload = generar_escpos_precuenta(self.pedido)
+        texto = modulo.parse_escpos(payload)
+        self.assertNotIn("\x1b@", texto)
+        self.assertNotIn("\x1dV", texto)
+        self.assertIn("CEVICHERIA LA CASA BLANCA", texto)
+        self.assertIn("Ceviche Clásico Norteño", texto)
+        self.assertIn("96.00", texto)
+
+        with modulo._LOCK:
+            modulo._TICKETS[:] = [
+                {
+                    "id": "20261202-194500-000001",
+                    "ts": 1.0,
+                    "bytes_len": len(payload),
+                    "text": texto,
+                }
+            ]
+        html_index = modulo._index_html()
+        self.assertIn("href='ticket/20261202-194500-000001'", html_index)
+        self.assertNotIn("href='/ticket/", html_index)
+        html_ticket = modulo._receipt_html(texto, "20261202-194500-000001")
+        self.assertIn('href="../"', html_ticket)

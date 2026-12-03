@@ -1,0 +1,3 @@
+ESC/POS virtual escuchando en 127.0.0.1:9100 | visor http://127.0.0.1:9101 | salida C:\Users\LOQ\Documents\restaurante-admin-django\docs\evidencias\PRB-116\receptor-20261202\tickets | tickets previos: 0
+[20261202-195534-663363] recibidos 736 bytes desde 127.0.0.1:61293
+[20261202-195534-671259] recibidos 1527 bytes desde 127.0.0.1:61294

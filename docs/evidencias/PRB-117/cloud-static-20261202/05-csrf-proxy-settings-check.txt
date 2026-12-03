@@ -1,0 +1,18 @@
+{
+  "DEBUG": false,
+  "ALLOWED_HOSTS": [
+    "casa-blanca.duckdns.org"
+  ],
+  "CSRF_TRUSTED_ORIGINS": [
+    "https://casa-blanca.duckdns.org",
+    "https://casa-blanca.local"
+  ],
+  "SECURE_PROXY_SSL_HEADER": [
+    "HTTP_X_FORWARDED_PROTO",
+    "https"
+  ],
+  "USE_X_FORWARDED_HOST": true,
+  "STATIC_URL": "static/",
+  "STATIC_ROOT": "C:\\Users\\LOQ\\Documents\\restaurante-admin-django\\staticfiles"
+}
+EXIT=0
