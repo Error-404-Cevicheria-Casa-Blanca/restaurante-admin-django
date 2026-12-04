@@ -10,7 +10,7 @@
       Gestión de accesos del personal, asignación de roles y PIN de 4 dígitos para dispositivos móviles de mozos.
     </p>
   </div>
-  {% if not auditoria.ok %}
+  {% if total_usuarios == 0 %}
   <div class="page-actions">
     <form method="post" action="{% url 'catalogo:personal_sync_seeds' %}">
       {% csrf_token %}
@@ -31,24 +31,24 @@
   </article>
 
   <article class="kpi-card">
-    <div class="kpi-label">Carta Marina Oficial</div>
-    <div class="kpi-value">{{ auditoria.platos_oficiales }} / 15</div>
-    <div class="kpi-foot">Precios e imágenes locales verificadas</div>
+    <div class="kpi-label">Carta Marina</div>
+    <div class="kpi-value">{{ total_platos }}</div>
+    <div class="kpi-foot">Platos registrados en el catálogo</div>
   </article>
 
   <article class="kpi-card">
     <div class="kpi-label">Mesas Configuradas</div>
-    <div class="kpi-value">{{ auditoria.mesas_total }} / 13</div>
+    <div class="kpi-value">{{ auditoria.mesas_total }}</div>
     <div class="kpi-foot">Piso 1 (1–7) y Piso 2 (8–13)</div>
   </article>
 
   <article class="kpi-card">
     <div class="kpi-label">Estado de Seguridad</div>
     <div class="kpi-value">
-      {% if auditoria.ok %}
+      {% if total_usuarios > 0 and total_bloqueados == 0 and total_con_pin == total_usuarios %}
       <span class="badge badge-success">100% Verificado</span>
       {% else %}
-      <span class="badge badge-warning">Pendiente de configurar</span>
+      <span class="badge badge-warning">Revisar accesos</span>
       {% endif %}
     </div>
     <div class="kpi-foot">
@@ -60,17 +60,6 @@
     </div>
   </article>
 </section>
-
-{% if not auditoria.ok %}
-<section class="card" style="margin-bottom:20px;border-left:4px solid #d97706;">
-  <h2 class="card-title" style="margin-bottom:8px;">Observaciones detectadas en la auditoría de producción</h2>
-  <ul style="margin:0;padding-left:20px;color:#92400e;font-size:0.92rem;">
-    {% for err in auditoria.errores %}
-    <li>{{ err }}</li>
-    {% endfor %}
-  </ul>
-</section>
-{% endif %}
 
 <div style="display:grid;grid-template-columns:minmax(290px, 360px) 1fr;gap:20px;align-items:start;">
   <!-- Alta de nuevo usuario POS -->
