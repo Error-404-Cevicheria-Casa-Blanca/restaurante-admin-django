@@ -1,0 +1,38 @@
+{
+  "develop": {
+    "status": 200,
+    "strict": false,
+    "contexts": [
+      "Flake8, Django Check & Pytest",
+      "Pytest — PostgreSQL 17 (H8)"
+    ],
+    "checks": [
+      {
+        "context": "Flake8, Django Check & Pytest",
+        "app_id": 15368
+      },
+      {
+        "context": "Pytest — PostgreSQL 17 (H8)",
+        "app_id": 15368
+      }
+    ]
+  },
+  "main": {
+    "status": 200,
+    "strict": false,
+    "contexts": [
+      "Flake8, Django Check & Pytest",
+      "Pytest — PostgreSQL 17 (H8)"
+    ],
+    "checks": [
+      {
+        "context": "Flake8, Django Check & Pytest",
+        "app_id": 15368
+      },
+      {
+        "context": "Pytest — PostgreSQL 17 (H8)",
+        "app_id": 15368
+      }
+    ]
+  }
+}

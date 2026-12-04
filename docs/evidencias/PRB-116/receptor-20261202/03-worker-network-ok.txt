@@ -1,0 +1,6 @@
+# Pedido #5 | Trabajos #10 (COMANDA) y #11 (PRECUENTA)
+Worker despachar_impresion iniciado (ejecucion=loop, modo=NETWORK, destino=127.0.0.1:9100, limite=20).
+Trabajo #10 [COMANDA] -> IMPRESO (intento 1): Impresión enviada correctamente a 127.0.0.1:9100
+Trabajo #11 [PRECUENTA] -> IMPRESO (intento 1): Impresión enviada correctamente a 127.0.0.1:9100
+Worker finalizado tras 2 ciclo(s): procesados=2, impresos=2, reintentos_o_fallos=0.
+EXIT=0

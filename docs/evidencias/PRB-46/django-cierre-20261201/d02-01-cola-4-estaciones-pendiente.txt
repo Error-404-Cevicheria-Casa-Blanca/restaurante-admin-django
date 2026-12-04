@@ -1,0 +1,8 @@
+id | pedido_id | tipo | estacion | estado | intentos
+------------------------------------------------------------------------
+1 | 1 | COMANDA | BARRA_FRIA | PENDIENTE | 0
+2 | 1 | COMANDA | COCINA_CALIENTE | PENDIENTE | 0
+3 | 1 | COMANDA | BEBIDAS | PENDIENTE | 0
+4 | 1 | COMANDA | POSTRES | PENDIENTE | 0
+(4 filas)
+EXIT=0

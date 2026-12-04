@@ -1,0 +1,81 @@
+27 objects imported automatically (use -v 2 for details).
+
+GET /impresion/ (anonimo) -> 302 /login/?next=/impresion/
+GET /impresion/ (staff)   -> 200 len= 41141
+GET /impresion/api/cola/  -> 200
+{
+  "ok": true,
+  "total_pendientes": 0,
+  "total_fallidos": 0,
+  "trabajos": [
+    {
+      "id": 6,
+      "pedido_id": 2,
+      "tipo": "COMANDA",
+      "estacion": "BARRA_FRIA",
+      "estado": "IMPRESO",
+      "intentos": 1,
+      "error": null,
+      "fecha_creacion": "01/12/2026 19:48:45",
+      "fecha_impresion": "01/12/2026 19:48:47"
+    },
+    {
+      "id": 5,
+      "pedido_id": 1,
+      "tipo": "PRECUENTA",
+      "estacion": "CAJA",
+      "estado": "IMPRESO",
+      "intentos": 1,
+      "error": null,
+      "fecha_creacion": "01/12/2026 19:48:43",
+      "fecha_impresion": "01/12/2026 19:48:44"
+    },
+    {
+      "id": 4,
+      "pedido_id": 1,
+      "tipo": "COMANDA",
+      "estacion": "POSTRES",
+      "estado": "IMPRESO",
+      "intentos": 1,
+      "error": null,
+      "fecha_creacion": "01/12/2026 19:48:39",
+      "fecha_impresion": "01/12/2026 19:48:40"
+    },
+    {
+      "id": 3,
+      "pedido_id": 1,
+      "tipo": "COMANDA",
+      "estacion": "BEBIDAS",
+      "estado": "IMPRESO",
+      "intentos": 1,
+      "error": null,
+      "fecha_creacion": "01/12/2026 19:48:39",
+      "fecha_impresion": "01/12/2026 19:48:40"
+    },
+    {
+      "id": 2,
+      "pedido_id": 1,
+      "tipo": "COMANDA",
+      "estacion": "COCINA_CALIENTE",
+      "estado": "IMPRESO",
+      "intentos": 1,
+      "error": null,
+      "fecha_creacion": "01/12/2026 19:48:39",
+      "fecha_impresion": "01/12/2026 19:48:40"
+    },
+    {
+      "id": 1,
+      "pedido_id": 1,
+      "tipo": "COMANDA",
+      "estacion": "BARRA_FRIA",
+      "estado": "IMPRESO",
+      "intentos": 1,
+      "error": null,
+      "fecha_creacion": "01/12/2026 19:48:39",
+      "fecha_impresion": "01/12/2026 19:48:40"
+    }
+  ],
+  "timestamp": "2026-12-02T00:48:50.605400+00:00"
+}
+
+EXIT=0

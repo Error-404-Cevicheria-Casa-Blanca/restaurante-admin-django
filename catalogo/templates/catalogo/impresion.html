@@ -1,0 +1,295 @@
+{% extends "catalogo/base.html" %}
+
+{% block title %}Cola de Impresión Térmica (80 mm) | Cevichería Casa Blanca{% endblock %}
+
+{% block content %}
+<div class="kds-container">
+
+  <!-- ENCABEZADO PRINCIPAL -->
+  <div class="page-header" style="margin-bottom: 16px;">
+    <div>
+      <div class="badge-subtitulo" style="margin-bottom: 8px;">
+        Servicio de Impresión Térmica
+      </div>
+      <h1 class="page-title" style="display: flex; align-items: center; gap: 10px;">
+        <span>Cola de Impresión Térmica 80 mm</span>
+      </h1>
+      <p class="page-subtitle">
+        Spooler centralizado ESC/POS, monitoreo de envíos y reintentos manuales hacia cocina y caja
+      </p>
+    </div>
+
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <form method="post" action="{% url 'catalogo:impresion_despachar' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Despachar Pendientes ({{ total_pendientes }})</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BANNER DE CONFIGURACIÓN FÍSICA -->
+  <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 13px 18px; margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; font-size: 13px; box-shadow: var(--shadow-card);">
+    <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+      <span style="font-weight: 700; color: var(--text-primary); display: inline-flex; align-items: center; gap: 6px;">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+        Impresora Térmica:
+      </span>
+      <span><strong>Modelo:</strong> Epson TM-T20III (80 mm / 48 cols)</span>
+      <span><strong>Destino TCP:</strong> <code>{{ printer_host }}:{{ printer_port }}</code></span>
+      <span><strong>Modo de Ejecución:</strong> <span class="badge-trend neutral">{{ printer_mode }}</span></span>
+    </div>
+    <div style="color: var(--text-muted); font-size: 12px;">
+      Protocolo RAW Port 9100 · Timeout: 3s · Reintentos máx: 3
+    </div>
+  </div>
+
+  <!-- TARJETAS DE MÉTRICAS / KPIS -->
+  <section class="kpi-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 4px;" aria-label="Indicadores de cola térmica">
+    <article class="kpi-card" style="border-left: 4px solid #f59e0b;">
+      <div class="kpi-label">Pendientes en Cola</div>
+      <div class="kpi-value" style="color: #f59e0b;" id="kpi-pendientes">{{ total_pendientes }}</div>
+      <div class="kpi-foot">En espera de despacho</div>
+    </article>
+
+    <article class="kpi-card" style="border-left: 4px solid #10b981;">
+      <div class="kpi-label">Impresos Hoy</div>
+      <div class="kpi-value" style="color: #10b981;" id="kpi-impresos">{{ total_impresos_hoy }}</div>
+      <div class="kpi-foot">Enviados exitosamente</div>
+    </article>
+
+    <article class="kpi-card" style="border-left: 4px solid {% if total_fallidos > 0 %}#ef4444{% else %}#64748b{% endif %};">
+      <div class="kpi-label">Trabajos Fallidos</div>
+      <div class="kpi-value" style="color: {% if total_fallidos > 0 %}#ef4444{% else %}var(--text-muted){% endif %};" id="kpi-fallidos">{{ total_fallidos }}</div>
+      <div class="kpi-foot">Superaron 3 intentos</div>
+    </article>
+
+    <article class="kpi-card" style="border-left: 4px solid #06b6d4;">
+      <div class="kpi-label">Total Mostrados</div>
+      <div class="kpi-value" style="color: #06b6d4;">{{ total_mostrados }}</div>
+      <div class="kpi-foot">Últimos registros</div>
+    </article>
+  </section>
+
+  <!-- REIMPRESIÓN MANUAL RÁPIDA -->
+  <div class="card" style="margin-bottom: 6px; padding: 16px 20px;">
+    <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/>
+        <polyline points="1 20 1 14 7 14"/>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+      </svg>
+      <span>Reimpresión Directa por Pedido</span>
+    </h3>
+    <form method="post" action="" id="form-reimpresion" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <label for="input-pedido-id" style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Pedido #:</label>
+        <input type="number" id="input-pedido-id" name="pedido_id" required min="1" placeholder="Ej: 1024" class="form-input" style="padding: 7px 10px; width: 110px; font-size: 13px;">
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <label for="select-tipo" style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Tipo de Ticket:</label>
+        <select id="select-tipo" name="tipo" class="form-select" style="width: auto; padding: 7px 10px; font-size: 13px;">
+          <option value="COMANDA">Comanda de Cocina (80 mm)</option>
+          <option value="PRECUENTA">Pre-cuenta de Mesa (80 mm)</option>
+        </select>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <label for="select-estacion" style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Estación:</label>
+        <select id="select-estacion" name="estacion" class="form-select" style="width: auto; padding: 7px 10px; font-size: 13px;">
+          <option value="">(Todas / General)</option>
+          <option value="BARRA_FRIA">Barra Fría</option>
+          <option value="COCINA_CALIENTE">Cocina Caliente</option>
+          <option value="BEBIDAS">Bebidas</option>
+          <option value="POSTRES">Postres</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-secondary" onclick="return dispararReimpresion(event)" style="font-size: 13px;">
+        Enviar a Cola de Impresión
+      </button>
+    </form>
+  </div>
+
+  <!-- FILTROS DE ESTADO Y TIPO -->
+  <div class="kds-filtros-bar" style="margin-bottom: 20px;">
+    <div class="kds-filtros-grupo">
+      <span class="kds-filtro-label">Estado:</span>
+      <a href="?estado=todos{% if tipo_filtro != 'TODOS' %}&tipo={{ tipo_filtro }}{% endif %}" class="kds-filtro-btn {% if estado_filtro == 'todos' %}is-active{% endif %}">
+        Todos
+      </a>
+      <a href="?estado=pendientes{% if tipo_filtro != 'TODOS' %}&tipo={{ tipo_filtro }}{% endif %}" class="kds-filtro-btn {% if estado_filtro == 'pendientes' %}is-active{% endif %}">
+        Pendientes ({{ total_pendientes }})
+      </a>
+      <a href="?estado=impresos{% if tipo_filtro != 'TODOS' %}&tipo={{ tipo_filtro }}{% endif %}" class="kds-filtro-btn {% if estado_filtro == 'impresos' %}is-active{% endif %}">
+        Impresos
+      </a>
+      <a href="?estado=fallidos{% if tipo_filtro != 'TODOS' %}&tipo={{ tipo_filtro }}{% endif %}" class="kds-filtro-btn {% if estado_filtro == 'fallidos' %}is-active{% endif %}">
+        Fallidos ({{ total_fallidos }})
+      </a>
+    </div>
+
+    <div class="kds-filtros-grupo">
+      <span class="kds-filtro-label">Tipo:</span>
+      <a href="?tipo=TODOS{% if estado_filtro != 'todos' %}&estado={{ estado_filtro }}{% endif %}" class="kds-filtro-btn {% if tipo_filtro == 'TODOS' %}is-active{% endif %}">
+        Todos
+      </a>
+      <a href="?tipo=COMANDA{% if estado_filtro != 'todos' %}&estado={{ estado_filtro }}{% endif %}" class="kds-filtro-btn {% if tipo_filtro == 'COMANDA' %}is-active{% endif %}">
+        Comandas
+      </a>
+      <a href="?tipo=PRECUENTA{% if estado_filtro != 'todos' %}&estado={{ estado_filtro }}{% endif %}" class="kds-filtro-btn {% if tipo_filtro == 'PRECUENTA' %}is-active{% endif %}">
+        Pre-cuentas
+      </a>
+    </div>
+  </div>
+
+  <!-- TABLA DE TRABAJOS DE IMPRESIÓN -->
+  <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 30px;">
+    {% if not trabajos %}
+      <div style="padding: 40px 20px; text-align: center; color: var(--text-muted);">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 12px; opacity: 0.6;">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <p style="font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">No hay trabajos de impresión registrados</p>
+        <p style="font-size: 13px;">Los pedidos enviados desde las tablets o KDS aparecerán en esta cola.</p>
+      </div>
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th># Trabajo</th>
+              <th>Tipo</th>
+              <th>Estación</th>
+              <th>Pedido / Mesa</th>
+              <th>Estado</th>
+              <th style="text-align: center;">Intentos</th>
+              <th>Fecha Encolado</th>
+              <th>Fecha Despacho</th>
+              <th style="text-align: right;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in trabajos %}
+              <tr>
+                <td style="font-weight: 700; color: var(--text-primary);">
+                  #{{ t.id }}
+                </td>
+                <td>
+                  {% if t.tipo == 'COMANDA' %}
+                    <span class="badge badge-tipo-comanda">Comanda</span>
+                  {% else %}
+                    <span class="badge badge-tipo-precuenta">Pre-cuenta</span>
+                  {% endif %}
+                </td>
+                <td style="color: var(--text-secondary);">
+                  <code>{{ t.estacion|default:"GENERAL" }}</code>
+                </td>
+                <td>
+                  {% if t.pedido %}
+                    <span style="font-weight: 600; color: var(--text-primary);">Pedido #{{ t.pedido.id }}</span>
+                    <div style="font-size: 11.5px; color: var(--text-muted);">{{ t.pedido.origen_display }}</div>
+                  {% else %}
+                    <span style="color: var(--text-muted);">S/N</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if t.estado == 'IMPRESO' %}
+                    <span class="badge badge-impreso">Impreso</span>
+                  {% elif t.estado == 'PENDIENTE' %}
+                    <span class="badge badge-pendiente">Pendiente</span>
+                  {% else %}
+                    <span class="badge badge-fallido">Fallido</span>
+                  {% endif %}
+                  {% if t.error %}
+                    <div style="font-size: 11px; color: #f87171; margin-top: 4px; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ t.error }}">
+                      ⚠ {{ t.error }}
+                    </div>
+                  {% endif %}
+                </td>
+                <td style="text-align: center; color: var(--text-secondary);">
+                  {{ t.intentos }} / 3
+                </td>
+                <td style="color: var(--text-muted);">
+                  {{ t.fecha_creacion|date:"d/m H:i:s" }}
+                </td>
+                <td style="color: var(--text-muted);">
+                  {% if t.fecha_impresion %}
+                    {{ t.fecha_impresion|date:"d/m H:i:s" }}
+                  {% else %}
+                    <span style="opacity: 0.5;">—</span>
+                  {% endif %}
+                </td>
+                <td style="text-align: right;">
+                  <div style="display: inline-flex; gap: 6px; align-items: center;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTicketPreview('ticket-preview-{{ t.id }}')" style="font-size: 12px; padding: 4px 8px;">
+                      Ver Ticket
+                    </button>
+                    <form method="post" action="{% url 'catalogo:impresion_reintentar' pk=t.id %}" style="display: inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-primary btn-sm" style="font-size: 12px; padding: 4px 8px;">
+                        Reintentar
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <!-- FILA COLAPSABLE CON VISTA PREVIA DEL TICKET (48 COLS) -->
+              <tr id="ticket-preview-{{ t.id }}" class="ticket-preview-row" style="display: none;">
+                <td colspan="9" style="padding: 16px 20px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">
+                      Vista previa de impresión térmica (Ancho útil 80 mm / 48 columnas):
+                    </span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTicketPreview('ticket-preview-{{ t.id }}')" style="font-size: 11px;">
+                      Cerrar Vista Previa ✕
+                    </button>
+                  </div>
+                  <pre class="ticket-80mm-preview">{{ t.payload }}</pre>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+  function toggleTicketPreview(elementId) {
+    var el = document.getElementById(elementId);
+    if (!el) return;
+    if (el.style.display === 'none' || el.style.display === '') {
+      el.style.display = 'table-row';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  function dispararReimpresion(event) {
+    event.preventDefault();
+    var pedId = document.getElementById('input-pedido-id').value;
+    if (!pedId) {
+      alert('Por favor ingrese un número de pedido.');
+      return false;
+    }
+    var form = document.getElementById('form-reimpresion');
+    form.action = '/impresion/pedidos/' + encodeURIComponent(pedId) + '/imprimir/';
+    form.submit();
+    return true;
+  }
+</script>
+{% endblock %}

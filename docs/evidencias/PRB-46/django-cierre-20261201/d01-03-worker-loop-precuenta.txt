@@ -1,0 +1,28 @@
+=== Estado GET /api/v1/mesas/1/impresion ANTES del worker (HTTP 200) ===
+{
+  "tipo": "PRECUENTA",
+  "estado": "PENDIENTE",
+  "intentos": 0,
+  "job_id": "print-mesa-1-5",
+  "mesa_id": 1,
+  "mensaje_error": null,
+  "fecha_solicitud": "2026-12-02T00:48:43.623037Z"
+}
+
+=== Ejecucion despachar_impresion --loop --modo DUMMY ===
+Worker despachar_impresion iniciado (ejecucion=loop, modo=DUMMY, destino=192.168.1.200:9100, limite=20).
+Trabajo #5 [PRECUENTA] -> IMPRESO (intento 1): Impresión simulada exitosa (1567 bytes en DUMMY)
+Worker finalizado tras 2 ciclo(s): procesados=1, impresos=1, reintentos_o_fallos=0.
+
+EXIT=0
+
+=== Estado GET /api/v1/mesas/1/impresion DESPUES del worker (HTTP 200) ===
+{
+  "tipo": "PRECUENTA",
+  "estado": "IMPRESO",
+  "intentos": 1,
+  "job_id": "print-mesa-1-5",
+  "mesa_id": 1,
+  "mensaje_error": null,
+  "fecha_solicitud": "2026-12-02T00:48:43.623037Z"
+}

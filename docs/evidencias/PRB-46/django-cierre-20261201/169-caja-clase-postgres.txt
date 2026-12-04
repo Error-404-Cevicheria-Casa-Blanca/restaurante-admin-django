@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-9.1.1, pluggy-1.7.0 -- C:\Users\LOQ\Documents\restaurante-admin-django\venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 6.1.2, settings: config.settings (from ini)
+rootdir: C:\Users\LOQ\Documents\restaurante-admin-django
+configfile: pytest.ini
+plugins: platformdirs-4.14.3, django-4.14.0
+collecting ... collected 4 items
+
+catalogo/tests.py::CajaArqueoTests::test_apertura_caja_y_bloqueo_doble_apertura PASSED [ 25%]
+catalogo/tests.py::CajaArqueoTests::test_caja_requiere_staff_autenticado PASSED [ 50%]
+catalogo/tests.py::CajaArqueoTests::test_cierre_z_con_descuadre_exige_justificacion_y_registra_diferencia PASSED [ 75%]
+catalogo/tests.py::CajaArqueoTests::test_cierre_z_cuadrado_con_pagos_multimedios_y_para_llevar PASSED [100%]
+
+============================== 4 passed in 7.62s ==============================
+
+EXIT=0

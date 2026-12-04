@@ -1,0 +1,22 @@
+{
+  "token": "REDACTED_JWT",
+  "tipo": "Bearer",
+  "usuario": {
+    "id": 2,
+    "nombre": "mozo_01",
+    "rol": "MOZO",
+    "nombre_visible": "Mozo Salón (Piso 1)",
+    "turno": {
+      "id": 2,
+      "nombre": "Tarde",
+      "inicio": "16:00",
+      "fin": "23:30"
+    },
+    "terminal": {
+      "id": 1,
+      "codigo": "TERM-01",
+      "nombre": "Tablet Salón Principal"
+    }
+  },
+  "fecha_hora_servidor": "2026-12-01T19:48:38.9725272-05:00"
+}

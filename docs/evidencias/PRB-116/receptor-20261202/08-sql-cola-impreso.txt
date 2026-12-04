@@ -1,0 +1,6 @@
+ id | pedido_id |   tipo    |  estacion  | estado  | intentos | error |        fecha_impresion        
+----+-----------+-----------+------------+---------+----------+-------+-------------------------------
+ 10 |         5 | COMANDA   | BARRA_FRIA | IMPRESO |        1 |       | 2026-12-02 19:55:34.662861-05
+ 11 |         5 | PRECUENTA | CAJA       | IMPRESO |        1 |       | 2026-12-02 19:55:34.670888-05
+(2 filas)
+
