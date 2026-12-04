@@ -1606,10 +1606,12 @@ class DatosRealesProduccionTests(TestCase):
         cajero.refresh_from_db()
         self.assertTrue(cajero.check_pin_bcrypt("8765"))
 
-        # Sincronizar seeds reales desde botón web
-        resp_sync = self.client.post("/personal/sincronizar-produccion/")
-        self.assertEqual(resp_sync.status_code, 302)
+        # Sincronizar seeds reales (endpoint idempotente; botón oculto tras completar auditoría)
+        resp_sync = self.client.post("/personal/sincronizar-produccion/", follow=True)
+        self.assertEqual(resp_sync.status_code, 200)
         self.assertTrue(auditar_datos_produccion()["ok"])
+        self.assertNotContains(resp_sync, "PRB-52")
+        self.assertNotContains(resp_sync, "Cargar datos base")
 
 
 class KDSCocinaTests(TestCase):

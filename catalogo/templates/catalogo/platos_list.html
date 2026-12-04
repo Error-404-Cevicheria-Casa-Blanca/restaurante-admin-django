@@ -12,11 +12,13 @@
   </div>
 
   <div class="header-controls">
+    {% if resumen.total_platos == 0 %}
     <form method="post" action="{% url 'catalogo:seed_demo' %}" style="margin:0;">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit" class="btn btn-outline">Cargar carta demo</button>
+      <button type="submit" class="btn btn-outline">Cargar carta inicial</button>
     </form>
+    {% endif %}
 
     <button type="button" class="btn btn-primary" data-open-modal="modal-crear-plato">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">

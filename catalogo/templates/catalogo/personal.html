@@ -7,21 +7,23 @@
   <div>
     <h1 class="page-title">Personal Operativo, Roles y PIN POS</h1>
     <p class="page-subtitle">
-      Gestión de accesos del personal, asignación de roles y PIN de 4 dígitos para tablets de mozos.
+      Gestión de accesos del personal, asignación de roles y PIN de 4 dígitos para dispositivos móviles de mozos.
     </p>
   </div>
+  {% if not auditoria.ok %}
   <div class="page-actions">
     <form method="post" action="{% url 'catalogo:personal_sync_seeds' %}">
       {% csrf_token %}
       <button type="submit" class="btn btn-primary">
-        Sincronizar Datos Reales
+        Cargar datos base
       </button>
     </form>
   </div>
+  {% endif %}
 </header>
 
 <!-- KPIs de Personal y Datos de Producción -->
-<section class="kpi-grid" style="margin-bottom:20px;">
+<section class="kpi-grid kpi-grid-4" style="margin-bottom:20px;">
   <article class="kpi-card">
     <div class="kpi-label">Personal POS Registrado</div>
     <div class="kpi-value">{{ total_usuarios }}</div>
@@ -41,19 +43,19 @@
   </article>
 
   <article class="kpi-card">
-    <div class="kpi-label">Estado Auditoría Producción</div>
+    <div class="kpi-label">Estado de Seguridad</div>
     <div class="kpi-value">
       {% if auditoria.ok %}
       <span class="badge badge-success">100% Verificado</span>
       {% else %}
-      <span class="badge badge-warning">Pendiente de Sincronizar</span>
+      <span class="badge badge-warning">Pendiente de configurar</span>
       {% endif %}
     </div>
     <div class="kpi-foot">
       {% if total_bloqueados > 0 %}
       {{ total_bloqueados }} cuenta(s) bloqueada(s) temporalmente
       {% else %}
-      Sin cuentas bloqueadas ni claves demo
+      Sin cuentas bloqueadas
       {% endif %}
     </div>
   </article>
@@ -75,7 +77,7 @@
   <section class="card">
     <h2 class="card-title" style="margin-bottom:6px;">Registrar Personal POS</h2>
     <p class="card-meta" style="margin-bottom:16px;">
-      Almacena contraseña y PIN en formato <code>$2b$10$...</code> compatible con Spring Security.
+      Contraseña y PIN protegidos con cifrado seguro BCrypt.
     </p>
     <form method="post" action="{% url 'catalogo:personal_create' %}">
       {% csrf_token %}
@@ -178,7 +180,7 @@
       </table>
     </div>
     {% else %}
-    <p class="card-meta">Aún no hay cuentas operativas registradas. Usa «Sincronizar Datos Reales» para poblar el personal base.</p>
+    <p class="card-meta">Aún no hay cuentas operativas registradas. Usa «Cargar datos base» o el formulario lateral para poblar el personal.</p>
     {% endif %}
   </section>
 </div>
