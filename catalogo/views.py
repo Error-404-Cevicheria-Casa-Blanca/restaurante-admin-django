@@ -1776,6 +1776,7 @@ def personal_operativo(request):
         "roles": roles,
         "form_usuario": UsuarioOperativoForm(),
         "auditoria": auditoria,
+        "total_platos": Producto.objects.count(),
         "total_usuarios": usuarios.count(),
         "total_con_pin": sum(1 for u in usuarios if u.tiene_pin),
         "total_bloqueados": sum(1 for u in usuarios if u.esta_bloqueado),
