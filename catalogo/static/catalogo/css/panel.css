@@ -505,6 +505,10 @@ a {
   margin-bottom: 14px;
 }
 
+.kpi-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .kpi-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -1649,6 +1653,9 @@ a {
   }
   .kpi-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kpi-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .charts-grid-duo,
   .charts-grid,

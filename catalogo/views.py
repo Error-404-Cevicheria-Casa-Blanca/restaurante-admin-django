@@ -1897,13 +1897,20 @@ def desbloquear_usuario_operativo(request, pk):
 def sincronizar_seeds_produccion_view(request):
     """Ejecuta de forma idempotente la migración de datos reales PRB-52."""
     res = cargar_datos_produccion()
-    messages.success(
-        request,
-        f"Datos reales sincronizados (PRB-52): usuarios +{res['usuarios_creados']}/"
-        f"~{res['usuarios_actualizados']}, platos +{res['platos_creados']}/"
-        f"~{res['platos_actualizados']}, mesas +{res['mesas_creadas']}/"
-        f"~{res['mesas_actualizadas']}.",
-    )
+    cambios_usr = res["usuarios_creados"] + res["usuarios_actualizados"]
+    cambios_platos = res["platos_creados"] + res["platos_actualizados"]
+    cambios_mesas = res["mesas_creadas"] + res["mesas_actualizadas"]
+    if cambios_usr == 0 and cambios_platos == 0 and cambios_mesas == 0:
+        messages.success(
+            request,
+            "Los datos base del restaurante ya se encontraban actualizados.",
+        )
+    else:
+        messages.success(
+            request,
+            f"Datos base actualizados: {cambios_usr} cuenta(s), "
+            f"{cambios_platos} plato(s) y {cambios_mesas} mesa(s).",
+        )
     return redirect("catalogo:personal")
 
 
